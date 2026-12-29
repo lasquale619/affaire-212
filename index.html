@@ -74,14 +74,14 @@ nav{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:26px!important}nav button{
 </style>
 <main id="fin" hidden>
 <section class="b aveux"><h2>Les aveux</h2><audio id="son" preload="auto" playsinline></audio><div class="act ecoute"><button type="button" class="sec" id="lire">Écouter les aveux</button><span id="temps" role="status"></span></div><div class="main" id="aveux"></div></section>
-<section class="b"><h2>Comment le découvrir</h2><ol id="preuves"></ol></section>
-<section class="b aide"><h2>Le dernier mot de Clara</h2><div class="main" id="clara"></div></section>
-<section class="b"><h2 id="grade"></h2><img id="dip" alt=""><p id="save"></p><a class="btn" id="dl" hidden>Télécharger le diplôme</a></section>
-<section class="b aide"><form id="fv"><h2>Votre avis, en 3 questions</h2><p>Ce jeu est un essai. Soyez franc, c’est ce qui nous aide le plus.</p>
+<section class="b aide"><form id="fv"><h2>Votre avis, en 3 questions</h2><p>Votre diplôme est prêt, il s’affiche juste après. C’est ma première histoire : votre avis décidera si j’en écris d’autres.</p>
 <fieldset><legend>Avez-vous aimé ?</legend><div id="v-note"></div></fieldset>
 <fieldset><legend>En vraies lettres, par la poste, à votre prénom, pour 24,90 € : vous l’achèteriez ?</legend><div id="v-prix"></div></fieldset>
 <fieldset><legend><label for="com">Qu’est-ce qui vous a gêné ? (facultatif)</label></legend><textarea id="com" rows="3" maxlength="500"></textarea></fieldset>
-<button>Envoyer mon avis</button></form><p id="merci" role="status" hidden>Merci, votre avis est bien noté. Si l’enquête vous a plu, envoyez-la à quelqu’un qui aime les mystères, sans lui donner le coupable.</p></section>
+<div class="act"><button>Envoyer et voir mon diplôme</button><button type="button" class="sec" id="passer">Passer</button></div></form><p id="merci" role="status" hidden>Merci d’avoir joué ! Voici votre diplôme. Si l’enquête vous a plu, envoyez-la à quelqu’un qui aime les mystères, sans lui donner le coupable.</p></section>
+<div id="apres" hidden><section class="b"><h2 id="grade"></h2><img id="dip" alt=""><p id="save"></p><a class="btn" id="dl" hidden>Télécharger le diplôme</a></section>
+<section class="b"><h2>Comment le découvrir</h2><ol id="preuves"></ol></section>
+<section class="b aide"><h2>Le dernier mot de Clara</h2><div class="main" id="clara"></div></section></div>
 </main>
 <footer class="b"><p>Jeu d’enquête. Histoire et personnages fictifs.</p></footer>
 
@@ -122,11 +122,13 @@ function lire(n) {
 s.bas ||= {};
 if (!s.visite) { s.visite = true; garder(); noter("Visite", "a ouvert la page"); }
 new IntersectionObserver(([e]) => { if (e.isIntersecting && s.vue && !s.bas[s.vue]) { s.bas[s.vue] = true; garder(); noter("Bas lettre " + s.vue, "a lu jusqu’en bas"); } }).observe($("fs"));
+const apresAvis = () => { s.avis = true; garder(); $("fv").hidden = true; $("merci").hidden = $("apres").hidden = false; };
 const haut = () => $("nav").scrollIntoView();
 $("fa").onsubmit = e => { e.preventDefault(); s.prenom = $("nom").value.trim(); if (!s.prenom) return; $("prenom").value = s.prenom; noter("Début", "a ouvert la lettre 1"); lire(1); haut(); };
 $("fs").onsubmit = e => { e.preventDefault(); const q = new FormData(e.target).get("soupcon"); noter("Lettre " + s.vue, q); lire(s.vue + 1); haut(); };
-$("fv").onsubmit = e => { e.preventDefault(); const d = new FormData(e.target); noter("Avis", d.get("note") + " | " + d.get("prix"), $("com").value.trim()); s.avis = true; garder(); $("fv").hidden = true; $("merci").hidden = false; };
-if (s.avis) { $("fv").hidden = true; $("merci").hidden = false; }
+$("fv").onsubmit = e => { e.preventDefault(); const d = new FormData(e.target); noter("Avis", d.get("note") + " | " + d.get("prix"), $("com").value.trim()); apresAvis(); $("merci").scrollIntoView(); };
+$("passer").onclick = () => { noter("Avis", "passé"); apresAvis(); $("merci").scrollIntoView(); };
+if (s.avis) apresAvis();
 if (s.lu && !s.fin) lire(s.vue);
 
 $("f").addEventListener("change", e => { if (e.target.type === "radio") { s.r[e.target.name] = e.target.value; $("v-" + e.target.name).hidden = true; } else s.prenom = e.target.value.trim(); garder(); });
